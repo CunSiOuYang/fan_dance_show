@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>扇舞排练助手 · 3D 舞台视角</title>
+  <link rel="stylesheet" href="vendor/pico.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="stage">
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">扇</span><span>扇舞排练助手</span></a>
+    <span class="header-note" id="mode-label">离线排练工作台</span>
+  </header>
+  <nav class="site-nav" aria-label="页面导航">
+    <a class="nav-link" href="index.html">排练时间轴</a>
+    <a class="nav-link" href="stage-3d.html" aria-current="page">3D 舞台视角</a>
+  </nav>
+  <main class="workspace">
+    <section class="intro">
+      <div><span class="eyebrow">舞台复习 · 3D STAGE</span><h1>选择视角与成员编号</h1><p class="muted">从观众正面俯视全场，或站在任一成员的位置查看前方。</p></div>
+      <div class="file-actions edit-only"><button id="open-project" class="secondary outline">打开 JSON</button><button id="save-project" class="secondary outline">保存 JSON</button><button id="export-project">导出 Pages 演示</button><input id="project-file" type="file" accept=".json,application/json" hidden></div>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div class="layout stage-layout">
+      <article class="card viewer-card">
+        <header class="card-header viewer-header"><div><span class="eyebrow">舞台视角</span><h2 id="current-title">Opening Turn</h2></div><div class="view-tabs" role="group" aria-label="视角"><button id="view-overview" class="tab active" aria-pressed="true">总体 3D</button><button id="view-first-person" class="tab" aria-pressed="false">第一人称</button></div></header>
+        <div class="card-body">
+          <section class="music-panel" aria-label="音乐时间轴"><div class="music-heading"><div><span class="eyebrow">音乐定位</span><strong id="music-name">未选择音乐</strong><small id="music-status">仅支持浏览器可播放的音频</small></div><div class="music-actions edit-only"><button id="choose-music" class="secondary outline" type="button">选择音乐</button><button id="add-music-frame" class="secondary outline" type="button" disabled>在音乐位置加关键帧</button><input id="music-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" hidden></div></div><canvas id="music-waveform" tabindex="0" aria-label="音乐波形，点击定位播放时间；Ctrl 加滚轮缩放"></canvas><div class="music-zoom"><button id="music-play" type="button" aria-label="播放时间轴">▶ 播放</button><button id="music-zoom-out" type="button" class="secondary outline" aria-label="缩小音轨">－</button><output id="music-zoom-label">1.0×</output><button id="music-zoom-in" type="button" class="secondary outline" aria-label="放大音轨">＋</button><input id="music-pan" type="range" min="0" max="1" step="0.001" value="0" aria-label="移动已放大的音轨" disabled></div></section>
+          <div class="stage-edit-layout">
+            <div class="stage-wrap"><canvas id="stage-canvas" tabindex="0" aria-label="可选择并拖动成员的三维舞台"></canvas><span class="stage-label">舞台正面 / AUDIENCE</span><div id="camera-zoom" class="camera-zoom" aria-label="总览缩放"><button type="button" id="zoom-in" aria-label="放大舞台">＋</button><button type="button" id="zoom-out" aria-label="缩小舞台">－</button></div><span id="canvas-hint" class="stage-hint">拖动成员调整站位</span><div id="stage-error" class="stage-error" hidden>无法启动 3D 舞台，请检查本地 Three.js 文件或浏览器的 WebGL 支持。</div></div>
+            <aside class="part-editor edit-only" aria-label="演员手部和扇子编辑"><div class="part-editor-heading"><strong>手部与扇子</strong><span>成员 <span id="part-editor-actor">01</span></span></div><div id="part-tabs" class="part-tabs" aria-label="选择编辑部位"></div><p class="part-help">相对当前姿势调整转动；扇子固定在手部。</p><div id="part-panels"></div></aside>
+          </div>
+          <p class="stage-help">聚焦舞台：1/2/3/4 切换前/后/左/右；Home 复位。总览：拖空白旋转、Shift 拖动平移、滚轮缩放；方向键移动演员，拖扇子调整旋转和开合。</p>
+          <div class="playback"><button id="previous-frame" class="secondary outline" aria-label="上一关键帧">‹</button><button id="play" aria-label="播放时间轴">▶ 播放</button><button id="next-frame" class="secondary outline" aria-label="下一关键帧">›</button><span id="time-display">00:18</span><input id="timeline-scrubber" type="range" min="0" max="67" step="0.01" value="18" aria-label="播放进度"><span id="duration-display">01:07</span></div>
+          <p id="current-notes" class="current-notes"></p>
+        </div>
+      </article>
+      <article class="card"><header class="card-header"><div><span class="eyebrow">成员编号</span><h2>选择位置</h2></div><span id="selected-badge" class="badge">成员 01</span></header><div id="performer-list" class="card-body performer-list"></div></article>
+    </div>
+    <section class="details-grid">
+      <article class="card timeline-card">
+        <header class="card-header"><div><span class="eyebrow">音乐时间轴</span><h2>动作段落</h2></div><span class="badge">正在复习</span></header>
+        <div class="card-body"><div id="timeline-list" class="timeline-list" aria-label="时间轴关键帧"></div><div class="timeline-edit edit-only"><button id="add-frame" class="secondary outline">＋ 添加关键帧</button><button id="delete-frame" class="secondary outline">删除当前帧</button></div></div>
+      </article>
+      <article class="card edit-only"><header class="card-header"><div><span class="eyebrow">关键帧编辑</span><h2>动作与成员</h2></div><span class="badge">更改即时保存</span></header><div class="card-body">
+        <div class="form-grid"><label>时间（秒）<input id="frame-time" type="number" min="0" max="3600" step="0.01"></label><label>段落名称<input id="frame-title" maxlength="100"></label><label class="wide">动作说明<input id="frame-action" maxlength="300"></label><label class="wide">扇方向提示<input id="frame-direction" maxlength="300"></label></div>
+        <hr><p class="form-heading">成员 <span id="editor-actor">01</span> · 当前关键帧</p>
+        <div class="form-grid"><label class="wide">成员姓名<input id="performer-name" maxlength="30" placeholder="输入姓名或昵称"></label><label>位置 X<input id="actor-x" type="number" min="-4.8" max="4.8" step="0.1"></label><label>位置 Z<input id="actor-z" type="number" min="-3.8" max="3.8" step="0.1"></label><label>朝向（度）<input id="actor-rotation" type="number" min="-360" max="360" step="1"></label><label>姿势<select id="actor-pose"><option value="open">展开</option><option value="raised">举起</option><option value="waist">腰侧</option><option value="sweep">横扫</option><option value="kneel-left">左膝跪地</option><option value="kneel-right">右膝跪地</option></select></label><label>左扇开合（度）<input id="left-open" type="number" min="0" max="180" step="1"></label><label>左扇旋转（度）<input id="left-rotation" type="number" min="-180" max="180" step="1"></label><label>右扇开合（度）<input id="right-open" type="number" min="0" max="180" step="1"></label><label>右扇旋转（度）<input id="right-rotation" type="number" min="-180" max="180" step="1"></label></div>
+        <p class="help">选择关键帧后编辑；X 为左右，Z 为前后。也可在总体视角拖动舞者。</p>
+      </div></article>
+    </section>
+  </main>
+  <footer class="site-footer"><span>扇舞排练助手</span><span>本地优先 · 离线排练资料</span></footer>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/fflate.min.js"></script>
+  <script src="export-assets.js"></script>
+  <script src="project-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

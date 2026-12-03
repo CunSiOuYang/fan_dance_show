@@ -1,0 +1,2724 @@
+{
+  "version": 1,
+  "title": "繁花初开",
+  "performers": [
+    {
+      "id": "01",
+      "name": "成员 01",
+      "role": "领舞 · Lead",
+      "start": "D3",
+      "end": "C3",
+      "movement": "向前一步"
+    },
+    {
+      "id": "02",
+      "name": "成员 02",
+      "role": "左翼 · Left Wing",
+      "start": "B4",
+      "end": "B3",
+      "movement": "向左两步"
+    },
+    {
+      "id": "03",
+      "name": "成员 03",
+      "role": "右翼 · Right Wing",
+      "start": "E4",
+      "end": "E3",
+      "movement": "向右两步"
+    },
+    {
+      "id": "04",
+      "name": "成员 04",
+      "role": "中左 · Center Left",
+      "start": "C5",
+      "end": "D4",
+      "movement": "斜向前"
+    },
+    {
+      "id": "05",
+      "name": "成员 05",
+      "role": "中右 · Center Right",
+      "start": "D5",
+      "end": "C4",
+      "movement": "斜向前"
+    },
+    {
+      "id": "06",
+      "name": "成员 06",
+      "role": "后排 · Rear Line",
+      "start": "F5",
+      "end": "F4",
+      "movement": "停留并转身"
+    },
+    {
+      "id": "07",
+      "name": "成员 07",
+      "role": "前左 · Front Left",
+      "start": "A4",
+      "end": "B4",
+      "movement": "向后交叉"
+    },
+    {
+      "id": "08",
+      "name": "成员 08",
+      "role": "前右 · Front Right",
+      "start": "G4",
+      "end": "F4",
+      "movement": "向后交叉"
+    },
+    {
+      "id": "09",
+      "name": "成员 09",
+      "role": "后中 · Back Center",
+      "start": "F6",
+      "end": "E5",
+      "movement": "向前一步"
+    }
+  ],
+  "keyframes": [
+    {
+      "time": 5,
+      "title": "Opening Turn",
+      "action": "向右半步，在中心汇合",
+      "direction": "扇尖朝东",
+      "actors": [
+        {
+          "id": "01",
+          "x": -1,
+          "z": -1.7,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": -4.3,
+          "z": -3.4,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 2.7,
+          "z": 1.3,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "04",
+          "x": -1.4,
+          "z": -2,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": 1.4,
+          "z": -2,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 0,
+          "z": -3,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -3.2,
+          "z": 1.6,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 3.2,
+          "z": 1.6,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3.5,
+          "rotation": 0,
+          "pose": "open",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    },
+    {
+      "time": 7,
+      "title": "Ribbon Sweep",
+      "action": "扫一次后收回腰侧",
+      "direction": "扇尖朝东北",
+      "actors": [
+        {
+          "id": "01",
+          "x": -0.8,
+          "z": 1,
+          "rotation": 25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": -3.6,
+          "z": 0.5,
+          "rotation": -25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 3.6,
+          "z": 0.5,
+          "rotation": 25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "04",
+          "x": -0.5,
+          "z": -1,
+          "rotation": -25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": 0.5,
+          "z": -1,
+          "rotation": 25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 0,
+          "z": -2.7,
+          "rotation": -25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -2.6,
+          "z": 1.8,
+          "rotation": 25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 2.6,
+          "z": 1.8,
+          "rotation": -25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3.3,
+          "rotation": 25,
+          "pose": "sweep",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    },
+    {
+      "time": 9,
+      "title": "Five-Point Line",
+      "action": "保持五点横线，左脚在前",
+      "direction": "扇尖朝北",
+      "actors": [
+        {
+          "id": "01",
+          "x": 0,
+          "z": 1.4,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": -3.4,
+          "z": 0,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 3.4,
+          "z": 0,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": -180,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 180,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "04",
+          "x": -1.7,
+          "z": 0,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": 1.7,
+          "z": 0,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 0,
+          "z": -1.7,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -2.8,
+          "z": 1.2,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 2.8,
+          "z": 1.2,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3,
+          "rotation": 0,
+          "pose": "waist",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 55,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 55,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    },
+    {
+      "time": 11,
+      "title": "Flower Opening",
+      "action": "用两拍缓慢展开",
+      "direction": "扇尖朝舞台中心",
+      "actors": [
+        {
+          "id": "01",
+          "x": -3.1,
+          "z": 3,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 144,
+            "rotation": 3,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -2,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": 0.1,
+          "z": 2.4,
+          "rotation": 0,
+          "pose": "kneel-right",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 2.7,
+          "z": 2.7,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0.01,
+            "y": -0.01,
+            "z": 0.02,
+            "rotationX": 80,
+            "rotationY": -18,
+            "rotationZ": -37
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 89,
+            "rotationY": -14,
+            "rotationZ": 45
+          },
+          "leftFan": {
+            "open": 180,
+            "rotation": 4,
+            "x": 0,
+            "y": 0,
+            "z": -0.01,
+            "rotationX": -91,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -50,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 82,
+            "rotationZ": 2
+          }
+        },
+        {
+          "id": "04",
+          "x": -3,
+          "z": -0.6,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 100,
+            "rotation": 23,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": -0.1,
+          "z": -0.1,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 84,
+            "rotation": 8,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 2.6,
+          "z": -0.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    },
+    {
+      "time": 13.905763,
+      "title": "新动作",
+      "action": "用两拍缓慢展开",
+      "direction": "扇尖朝舞台中心",
+      "actors": [
+        {
+          "id": "01",
+          "x": -3.1,
+          "z": 3,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 144,
+            "rotation": 3,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -2,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": 0.1,
+          "z": 2.4,
+          "rotation": 0,
+          "pose": "kneel-right",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 2.7,
+          "z": 2.7,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0.01,
+            "y": -0.01,
+            "z": 0.02,
+            "rotationX": 80,
+            "rotationY": -18,
+            "rotationZ": -37
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 89,
+            "rotationY": -14,
+            "rotationZ": 45
+          },
+          "leftFan": {
+            "open": 180,
+            "rotation": 4,
+            "x": 0,
+            "y": 0,
+            "z": -0.01,
+            "rotationX": -91,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -50,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 82,
+            "rotationZ": 2
+          }
+        },
+        {
+          "id": "04",
+          "x": -3,
+          "z": -0.6,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 100,
+            "rotation": 23,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": -0.1,
+          "z": -0.1,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 84,
+            "rotation": 8,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 2.6,
+          "z": -0.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    },
+    {
+      "time": 24.80295,
+      "title": "新动作",
+      "action": "用两拍缓慢展开",
+      "direction": "扇尖朝舞台中心",
+      "actors": [
+        {
+          "id": "01",
+          "x": -3.1,
+          "z": 3,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 144,
+            "rotation": 3,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -2,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": 0.1,
+          "z": 2.4,
+          "rotation": 0,
+          "pose": "kneel-right",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 2.7,
+          "z": 2.7,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0.01,
+            "y": -0.01,
+            "z": 0.02,
+            "rotationX": 80,
+            "rotationY": -18,
+            "rotationZ": -37
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 89,
+            "rotationY": -14,
+            "rotationZ": 45
+          },
+          "leftFan": {
+            "open": 180,
+            "rotation": 4,
+            "x": 0,
+            "y": 0,
+            "z": -0.01,
+            "rotationX": -91,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -50,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 82,
+            "rotationZ": 2
+          }
+        },
+        {
+          "id": "04",
+          "x": -3,
+          "z": -0.6,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 100,
+            "rotation": 23,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": -0.1,
+          "z": -0.1,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 84,
+            "rotation": 8,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 2.6,
+          "z": -0.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    },
+    {
+      "time": 80.987684,
+      "title": "新动作",
+      "action": "用两拍缓慢展开",
+      "direction": "扇尖朝舞台中心",
+      "actors": [
+        {
+          "id": "01",
+          "x": -3.1,
+          "z": 3,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 144,
+            "rotation": 3,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -2,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "02",
+          "x": 0.1,
+          "z": 2.4,
+          "rotation": 0,
+          "pose": "kneel-right",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "03",
+          "x": 2.7,
+          "z": 2.7,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0.01,
+            "y": -0.01,
+            "z": 0.02,
+            "rotationX": 80,
+            "rotationY": -18,
+            "rotationZ": -37
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 89,
+            "rotationY": -14,
+            "rotationZ": 45
+          },
+          "leftFan": {
+            "open": 180,
+            "rotation": 4,
+            "x": 0,
+            "y": 0,
+            "z": -0.01,
+            "rotationX": -91,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 180,
+            "rotation": -50,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 82,
+            "rotationZ": 2
+          }
+        },
+        {
+          "id": "04",
+          "x": -3,
+          "z": -0.6,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 100,
+            "rotation": 23,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "05",
+          "x": -0.1,
+          "z": -0.1,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 84,
+            "rotation": 8,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "06",
+          "x": 2.6,
+          "z": -0.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "07",
+          "x": -3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "08",
+          "x": 3.1,
+          "z": 1.5,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        },
+        {
+          "id": "09",
+          "x": 0,
+          "z": -3.4,
+          "rotation": 0,
+          "pose": "raised",
+          "leftHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "rightHand": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationY": 0,
+            "rotationZ": 0
+          },
+          "leftFan": {
+            "open": 120,
+            "rotation": -20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          },
+          "rightFan": {
+            "open": 120,
+            "rotation": 20,
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotationX": 0,
+            "rotationZ": 0
+          }
+        }
+      ]
+    }
+  ],
+  "music": {
+    "name": "光扇月光舞.mp3",
+    "type": "audio/mpeg",
+    "duration": 146.458209
+  }
+}
