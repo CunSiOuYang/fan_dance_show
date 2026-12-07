@@ -183,6 +183,7 @@
   let playing = false, lastTick = 0, sceneApi = null;
   let musicFile = null, musicUrl = "", waveformPeaks = [];
   let waveformZoom = 1, waveformOffset = 0;
+  let preselectionEnabled = !readOnly && savedView.preselectionEnabled !== false;
   let candidateTime = null;
   let stageTool = "move", selectionLocked = false;
   let loopStart = null, loopEnd = null;
@@ -193,9 +194,12 @@
   const audio = new Audio();
   audio.preload = "metadata";
   if (readOnly) { document.body.classList.add("presentation"); $("mode-label").textContent = "只读离线演示"; }
+  function saveViewState() {
+    localStorage.setItem(sessionKey, JSON.stringify({ selected, mode, time, preselectionEnabled }));
+  }
   function persist() {
     if (readOnly) return;
-    try { localStorage.setItem(storageKey, JSON.stringify(project)); localStorage.setItem(sessionKey, JSON.stringify({ selected, mode, time })); }
+    try { localStorage.setItem(storageKey, JSON.stringify(project)); saveViewState(); }
     catch (_) { notice("浏览器无法保存本地状态，请使用「保存 JSON」备份。"); }
   }
   function historySnapshot(label = "编辑") {
@@ -243,7 +247,8 @@
   }
   function viewPersist() {
     if (readOnly) return;
-    try { localStorage.setItem(sessionKey, JSON.stringify({ selected, mode, time })); } catch (_) {}
+    try { saveViewState(); }
+    catch (_) { notice("浏览器无法保存本地视图设置。"); }
   }
   const frameIndex = () => {
     let i = 0;
@@ -288,28 +293,92 @@
   function element(tag, className, text) {
     const el = document.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el;
   }
-  function renderLists() {
-    const list = $("timeline-list"); list.replaceChildren();
+  const timelineRows = [];
+  let activeTimelineButton = null;
+  function renderTimeline(index, revealCurrentFrame) {
+    const list = $("timeline-list");
     project.keyframes.forEach((f, i) => {
-      const button = element("button", "timeline-item" + (i === frameIndex() ? " active" : ""));
-      button.type = "button"; button.setAttribute("aria-pressed", String(i === frameIndex())); button.dataset.frame = i;
-      const rail = element("span", "timeline-rail"); rail.append(element("span", "timeline-dot"));
-      const copy = element("span", "timeline-copy"); copy.append(element("strong", "", f.title), element("small", "", f.action + "；" + f.direction));
-      button.append(element("span", "timeline-time", fmt(f.time)), rail, copy);
-      button.addEventListener("click", () => seekTo(f.time)); list.append(button);
+      let row = timelineRows[i];
+      if (!row) {
+        const button = element("button", "timeline-item");
+        button.type = "button"; button.setAttribute("aria-pressed", "false"); button.dataset.frame = i;
+        const rail = element("span", "timeline-rail"); rail.append(element("span", "timeline-dot"));
+        const timestamp = element("span", "timeline-time"), title = element("strong"), notes = element("small");
+        const copy = element("span", "timeline-copy"); copy.append(title, notes);
+        button.append(timestamp, rail, copy);
+        button.addEventListener("click", () => seekTo(project.keyframes[i].time));
+        row = { button, timestamp, title, notes };
+        timelineRows.push(row);
+        list.append(button);
+      }
+      const timestamp = fmt(f.time), notes = f.action + "；" + f.direction;
+      if (row.timestamp.textContent !== timestamp) row.timestamp.textContent = timestamp;
+      if (row.title.textContent !== f.title) row.title.textContent = f.title;
+      if (row.notes.textContent !== notes) row.notes.textContent = notes;
     });
-    const people = $("performer-list"), states = interpolated(), index = frameIndex();
+    while (timelineRows.length > project.keyframes.length) timelineRows.pop().button.remove();
+
+    const current = timelineRows[index].button;
+    if (current !== activeTimelineButton) {
+      activeTimelineButton?.classList.remove("active");
+      activeTimelineButton?.setAttribute("aria-pressed", "false");
+      current.classList.add("active");
+      current.setAttribute("aria-pressed", "true");
+      activeTimelineButton = current;
+      revealCurrentFrame = true;
+    }
+    if (!revealCurrentFrame || !list.clientHeight) return;
+
+    const top = list.getBoundingClientRect().top + list.clientTop;
+    const bottom = top + list.clientHeight;
+    const row = current.getBoundingClientRect();
+    if (row.top < top || row.height > list.clientHeight) list.scrollTop += row.top - top;
+    else if (row.bottom > bottom) list.scrollTop += row.bottom - bottom;
+  }
+  document.querySelectorAll("[data-panel-toggle]").forEach(button => {
+    const panel = $(button.getAttribute("aria-controls"));
+    button.addEventListener("click", () => {
+      const expanded = panel.hidden;
+      panel.hidden = !expanded;
+      button.setAttribute("aria-expanded", String(expanded));
+      button.textContent = (expanded ? "收起" : "展开") + button.dataset.panelToggle;
+      if (expanded && panel.id === "timeline-panel") renderTimeline(frameIndex(), true);
+      drawWaveform();
+    });
+  });
+  const performerRows = [];
+  function renderPerformers(index) {
+    const people = $("performer-list"), states = interpolated();
     const next = project.keyframes[Math.min(index + 1, project.keyframes.length - 1)];
-    people.replaceChildren();
     project.performers.forEach((p, i) => {
-      const button = element("button", "performer" + (i === selected ? " active" : ""));
-      button.type = "button"; button.dataset.actor = p.id; button.setAttribute("aria-pressed", String(i === selected));
+      let row = performerRows[i];
+      if (!row) {
+        const button = element("button", "performer");
+        button.type = "button"; button.dataset.actor = p.id; button.setAttribute("aria-pressed", "false");
+        const title = element("strong"), route = element("small"), coordinates = document.createTextNode("");
+        const livePosition = element("small"); livePosition.append(coordinates);
+        const info = element("span"); info.append(title, route, livePosition);
+        const selection = element("span", "performer-state");
+        button.append(element("span", "performer-number", p.id), info, selection);
+        button.addEventListener("click", () => { selected = i; render(); viewPersist(); });
+        row = { button, title, route, coordinates, selection };
+        performerRows.push(row);
+        people.append(button);
+      }
       const state = states[i], dest = next.actors[i];
       const position = "当前位置 (" + state.x.toFixed(1) + ", " + state.z.toFixed(1) + ")";
       const movement = next === project.keyframes[index] ? "终点" : "下拍 → (" + dest.x.toFixed(1) + ", " + dest.z.toFixed(1) + ")";
-      const info = element("span"); info.append(element("strong", "", p.name + " · " + p.role), element("small", "", p.start + " → " + p.end + " · " + p.movement), element("small", "", position + " · " + movement));
-      button.append(element("span", "performer-number", p.id), info, element("span", "performer-state", i === selected ? "已选择" : ""));
-      button.addEventListener("click", () => { selected = i; render(); viewPersist(); }); people.append(button);
+      const title = p.name + " · " + p.role, route = p.start + " → " + p.end + " · " + p.movement;
+      const coordinates = position + " · " + movement;
+      if (row.title.textContent !== title) row.title.textContent = title;
+      if (row.route.textContent !== route) row.route.textContent = route;
+      if (row.coordinates.data !== coordinates) row.coordinates.data = coordinates;
+      const active = i === selected;
+      if (row.button.classList.contains("active") !== active) {
+        row.button.classList.toggle("active", active);
+        row.button.setAttribute("aria-pressed", String(active));
+        row.selection.textContent = active ? "已选择" : "";
+      }
     });
   }
   function renderForm() {
@@ -322,9 +391,9 @@
     $("actor-x").value = actor.x; $("actor-z").value = actor.z; $("actor-rotation").value = actor.rotation; $("actor-turn").value = actor.turn; $("actor-pose").value = actor.pose;
     $("delete-frame").disabled = project.keyframes.length <= 1;
   }
-  function render(updateForm = true) {
+  function render({ updateForm = true, revealCurrentFrame = false } = {}) {
     $("export-project").hidden = readOnly || !features.pagesExport;
-    const frame = project.keyframes[frameIndex()];
+    const index = frameIndex(), frame = project.keyframes[index];
     $("current-title").textContent = frame.title;
     $("current-notes").textContent = frame.action + " · " + frame.direction;
     $("selected-badge").textContent = project.performers[selected].name + " · " + project.performers[selected].id;
@@ -338,7 +407,7 @@
     });
     $("view-overview").classList.toggle("active", mode === "overview"); $("view-first-person").classList.toggle("active", mode === "first");
     $("view-overview").setAttribute("aria-pressed", String(mode === "overview")); $("view-first-person").setAttribute("aria-pressed", String(mode === "first"));
-    const state = interpolated()[selected], next = project.keyframes[Math.min(frameIndex() + 1, project.keyframes.length - 1)];
+    const state = interpolated()[selected], next = project.keyframes[Math.min(index + 1, project.keyframes.length - 1)];
     const destination = next.actors[selected];
     $("canvas-hint").textContent = stageDraft ? "调整舞台：抓住四个橙色角点拖动" :
       mode === "first" ? project.performers[selected].name + " · 成员 " + project.performers[selected].id + " · 拖动环视，1–4 切换方位 · (" + state.x.toFixed(1) + ", " + state.z.toFixed(1) + ") → (" + destination.x.toFixed(1) + ", " + destination.z.toFixed(1) + ")" : readOnly ? "拖空白旋转视角，滚轮缩放" : "拖演员移动，拖扇子编辑";
@@ -352,9 +421,16 @@
     $("music-pan").value = waveformZoom > 1 ? waveformOffset / (1 - 1 / waveformZoom) : 0;
     $("music-pan").disabled = waveformZoom <= 1;
     $("music-status").textContent = project.music && !musicFile && !readOnly ? "打开 JSON 后请重新选择对应音乐文件" : project.music ? "已就绪" : "仅支持浏览器可播放的音频";
-    $("add-music-frame").disabled = readOnly || !project.music || candidateTime === null;
-    $("audition-candidate").disabled = readOnly || candidateTime === null;
+    $("music-preselection").checked = preselectionEnabled;
+    $("select-candidate").hidden = !preselectionEnabled;
+    $("audition-candidate").hidden = !preselectionEnabled;
+    $("audition-candidate").disabled = candidateTime === null;
+    $("candidate-time").hidden = !preselectionEnabled;
     $("candidate-time").textContent = candidateTime === null ? "尚未预选" : "预选 " + candidateTime.toFixed(2) + " s";
+    $("add-music-frame").textContent = preselectionEnabled ? "确认添加预选帧" : "在当前位置添加关键帧";
+    $("add-music-frame").disabled = readOnly || !project.music || (preselectionEnabled && candidateTime === null);
+    $("music-waveform").setAttribute("aria-label", preselectionEnabled ?
+      "音乐波形，点击后预选音乐位置；Ctrl 加滚轮缩放" : "音乐波形，点击定位播放时间；Ctrl 加滚轮缩放");
     $("loop-range").textContent = loopStart === null || loopEnd === null ? "未设置循环" :
       loopStart.toFixed(2) + "–" + loopEnd.toFixed(2) + " s";
     $("loop-clear").disabled = loopStart === null;
@@ -368,23 +444,34 @@
     $("stage-canvas").dataset.tool = stageTool;
     const params = new URLSearchParams({ actor: String(selected), view: mode, t: time.toFixed(2) });
     document.querySelectorAll(".site-nav a").forEach(link => { link.href = (link.textContent.includes("3D") ? "stage-3d.html" : "index.html") + "?" + params.toString(); });
-    renderLists(); if (updateForm) renderForm(); if (sceneApi) sceneApi.update();
+    renderTimeline(index, revealCurrentFrame);
+    renderPerformers(index);
+    if (updateForm) renderForm(); if (sceneApi) sceneApi.update();
     drawWaveform();
     updateHistoryButtons();
   }
-  function seekTo(nextTime, pause = true) {
+  function seekTo(nextTime, { preselect = false } = {}) {
     const duration = Math.max(project.keyframes[project.keyframes.length - 1].time, project.music?.duration || 0);
     time = Math.max(0, Math.min(duration, nextTime));
+    if (preselect && preselectionEnabled) candidateTime = time;
     if (audio.src) audio.currentTime = Math.min(time, Number.isFinite(audio.duration) ? audio.duration : time);
-    if (pause) { playing = false; audio.pause(); }
-    render(); viewPersist();
+    playing = false; audio.pause();
+    render({ revealCurrentFrame: true }); viewPersist();
   }
+  const roundTime = seconds => Math.round(seconds * 100) / 100;
+  const seekFromTimeline = seconds => seekTo(roundTime(seconds), { preselect: true });
+  const playbackPosition = () => audio.src && !audio.paused ? audio.currentTime : time;
   function jump(i) { seekTo(project.keyframes[Math.max(0, Math.min(i, project.keyframes.length - 1))].time); }
   $("previous-frame").addEventListener("click", () => jump(frameIndex() - 1));
   $("next-frame").addEventListener("click", () => jump(frameIndex() + 1));
+  $("music-preselection").addEventListener("change", e => {
+    if (readOnly) return;
+    preselectionEnabled = e.target.checked;
+    if (!preselectionEnabled) candidateTime = null;
+    render(); viewPersist();
+  });
   ["music-nudge-back", "music-nudge-forward"].forEach(id => $(id).addEventListener("click", () => {
-    candidateTime = Math.round((time + (id === "music-nudge-back" ? -.1 : .1)) * 100) / 100;
-    seekTo(candidateTime);
+    seekFromTimeline(time + (id === "music-nudge-back" ? -.1 : .1));
   }));
   document.querySelectorAll(".stage-tool").forEach(button => button.addEventListener("click", () => {
     stageTool = button.dataset.tool; render();
@@ -451,7 +538,7 @@
     if (playing) {
       playing = false; audio.pause(); render(); viewPersist(); return;
     }
-    if (time >= duration) seekTo(0, true);
+    if (time >= duration) seekTo(0);
     playing = true; lastTick = 0;
     if (audio.src) {
       audio.currentTime = Math.min(time, Number.isFinite(audio.duration) ? audio.duration : time);
@@ -475,10 +562,7 @@
     render(); notice("已设置循环 " + loopStart.toFixed(2) + "–" + loopEnd.toFixed(2) + " 秒。");
   });
   $("loop-clear").addEventListener("click", () => { loopStart = null; loopEnd = null; render(); });
-  $("timeline-scrubber").addEventListener("input", e => {
-    candidateTime = Math.round(Number(e.target.value) * 100) / 100;
-    seekTo(candidateTime);
-  });
+  $("timeline-scrubber").addEventListener("input", e => seekFromTimeline(Number(e.target.value)));
   $("view-overview").addEventListener("click", () => { mode = "overview"; render(); viewPersist(); });
   $("view-first-person").addEventListener("click", () => { mode = "first"; render(); viewPersist(); });
   $("global-undo").addEventListener("click", () => restoreHistory(globalHistoryIndex - 1));
@@ -497,7 +581,7 @@
     stageDraft = draft;
     project = draft;
     sceneApi?.refreshStage?.();
-    render(false);
+    render({ updateForm: false });
   }
   $("open-stage-size").addEventListener("click", () => {
     stageOriginal = clone(project); stageDraft = clone(project);
@@ -549,7 +633,7 @@
       if (field === "title" && !value.trim()) { notice("段落名称不能为空。"); render(); return; }
       f[field] = value;
     }
-    notice(""); persist(); render(false); pushHistory("修改关键帧");
+    notice(""); persist(); render({ updateForm: false }); pushHistory("修改关键帧");
   }
   ["time", "title", "action", "direction"].forEach(field => $("frame-" + field).addEventListener("change", e => editFrame(field, field === "time" ? (e.target.value === "" ? NaN : Number(e.target.value)) : e.target.value)));
   const actorFields = [
@@ -592,15 +676,17 @@
     addFrameAt(newTime);
   });
   $("add-music-frame").addEventListener("click", () => {
-    if (candidateTime === null) return;
-    addFrameAt(candidateTime);
+    if (readOnly || !project.music) return;
+    const frameTime = preselectionEnabled ? candidateTime : roundTime(playbackPosition());
+    if (frameTime !== null) addFrameAt(frameTime);
   });
   $("select-candidate").addEventListener("click", () => {
-    candidateTime = Math.round((audio.src && !audio.paused ? audio.currentTime : time) * 100) / 100;
+    if (!preselectionEnabled) return;
+    candidateTime = roundTime(playbackPosition());
     render(); notice("已预选 " + candidateTime.toFixed(2) + " 秒，可继续试听而不移动此位置。");
   });
   $("audition-candidate").addEventListener("click", () => {
-    if (candidateTime === null) return;
+    if (!preselectionEnabled || candidateTime === null) return;
     seekTo(candidateTime);
     togglePlayback();
   });
@@ -666,7 +752,7 @@
       const x = (frame.time - waveformOffset) / visibleDuration * width;
       if (x >= 0 && x <= width) { ctx.fillStyle = "#d97706"; ctx.fillRect(x - 1, 5, 2, height - 10); }
     });
-    if (candidateTime !== null) {
+    if (preselectionEnabled && candidateTime !== null) {
       const candidateX = (candidateTime - waveformOffset) / visibleDuration * width;
       if (candidateX >= 0 && candidateX <= width) {
         ctx.fillStyle = "#147d64"; ctx.fillRect(candidateX - 2, 0, 4, height);
@@ -729,8 +815,7 @@
   $("music-waveform").addEventListener("pointerdown", e => {
     const rect = e.currentTarget.getBoundingClientRect();
     const duration = Math.max(project.keyframes[project.keyframes.length - 1].time, project.music?.duration || 0);
-    candidateTime = Math.round((waveformOffset + (e.clientX - rect.left) / rect.width * duration / waveformZoom) * 100) / 100;
-    seekTo(candidateTime);
+    seekFromTimeline(waveformOffset + (e.clientX - rect.left) / rect.width * duration / waveformZoom);
   });
   $("music-waveform").addEventListener("wheel", e => {
     e.preventDefault();
@@ -748,8 +833,7 @@
   $("music-waveform").addEventListener("keydown", e => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    candidateTime = Math.round((time + (e.key === "ArrowLeft" ? -.1 : .1)) * 100) / 100;
-    seekTo(candidateTime);
+    seekFromTimeline(time + (e.key === "ArrowLeft" ? -.1 : .1));
   });
   $("open-project").addEventListener("click", () => { if (!readOnly) $("project-file").click(); });
   $("project-file").addEventListener("change", async e => {
@@ -1151,6 +1235,10 @@
   function createActionEditor() {
     if (!window.THREE || !sceneApi) return null;
     const canvas = $("action-canvas"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    const dialog = $("action-dialog"), presetForm = $("action-preset-form"), presetName = $("action-preset-name");
+    const presetButton = $("action-preset-add"), presetSelect = $("action-preset");
+    const presetFields = ["pose", "turn", "leftHand", "rightHand", "leftFan", "rightFan"];
+    const presetNotice = message => { $("action-preset-status").textContent = message; };
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf5ebe1);
     const camera = new THREE.PerspectiveCamera(42, 1, .1, 30);
@@ -1375,7 +1463,10 @@
       $("action-undo").disabled = true; $("action-redo").disabled = true;
       $("action-undo-global").disabled = true; $("action-redo-global").disabled = true;
       $("action-editor-title").textContent = project.performers[selected].name + " · " + project.performers[selected].id;
-      $("action-dialog").showModal();
+      setPresetFormOpen(false);
+      presetNotice("");
+      refreshPresets(readPresets());
+      dialog.showModal();
       setPart(selectedPart);
       setView("front");
     }
@@ -1404,21 +1495,36 @@
       for (const key of ["pose", "turn", "leftHand", "rightHand", "leftFan", "rightFan"]) draft[key] = clone(source[key]);
       addHistory(); applyDraft();
     }
-    function refreshPresets() {
-      const select = $("action-preset"), presets = readPresets();
-      select.replaceChildren(new Option("选择预设动作", ""));
-      Object.keys(presets).sort().forEach(name => select.append(new Option(name, name)));
-      $("action-preset-delete").disabled = select.options.length <= 1;
+    function setPresetFormOpen(open) {
+      presetForm.hidden = !open;
+      presetButton.setAttribute("aria-expanded", String(open));
+    }
+    function refreshPresets(presets) {
+      presetSelect.replaceChildren(new Option("选择预设动作", ""));
+      Object.keys(presets ?? {}).sort().forEach(name => presetSelect.append(new Option(name, name)));
+      presetSelect.disabled = presets === null;
+      $("action-preset-delete").disabled = true;
     }
     function readPresets() {
       try {
-        const value = JSON.parse(localStorage.getItem(presetKey) || "{}");
-        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-      } catch (_) { return {}; }
+        const stored = localStorage.getItem(presetKey);
+        const presets = stored === null ? {} : JSON.parse(stored);
+        if (presets && typeof presets === "object" && !Array.isArray(presets)) return presets;
+      } catch (error) {
+        presetNotice("无法读取动作预设：" + (error instanceof Error ? error.message : "浏览器存储不可用"));
+        return null;
+      }
+      presetNotice("已保存的预设格式无效，原有预设未被覆盖。");
+      return null;
     }
     function writePresets(presets) {
-      try { localStorage.setItem(presetKey, JSON.stringify(presets)); }
-      catch (_) { notice("浏览器无法保存动作预设。"); }
+      try {
+        localStorage.setItem(presetKey, JSON.stringify(presets));
+        return true;
+      } catch (error) {
+        presetNotice("无法保存动作预设：" + (error instanceof Error ? error.message : "浏览器存储不可用"));
+        return false;
+      }
     }
     function copyToOtherHand() {
       const isLeft = selectedPart === "leftHand" || selectedPart === "leftFan";
@@ -1464,23 +1570,82 @@
       for (const key of ["pose", "turn", "leftHand", "rightHand", "leftFan", "rightFan"]) draft[key] = clone(source[key]);
       e.target.value = ""; addHistory(); applyDraft();
     });
-    $("action-preset-save").addEventListener("click", () => {
-      const name = $("action-preset-name").value.trim();
-      if (!name || name.length > 40) { notice("预设名称不能为空且不能超过 40 个字符。"); return; }
-      const presets = readPresets();
-      presets[name] = clone(Object.fromEntries(["pose", "turn", "leftHand", "rightHand", "leftFan", "rightFan"].map(key => [key, draft[key]])));
-      writePresets(presets); refreshPresets(); $("action-preset").value = name; $("action-preset-name").value = ""; notice("动作预设已保存。");
+    presetButton.addEventListener("click", () => {
+      if (readOnly || !dialog.open) return;
+      if (presetForm.hidden) {
+        const presets = readPresets();
+        if (!presets) return;
+        let index = 1;
+        while (Object.hasOwn(presets, "新动作 " + index)) index++;
+        presetName.value = "新动作 " + index;
+        presetNotice("");
+        setPresetFormOpen(true);
+      }
+      presetName.focus();
+      presetName.select();
     });
-    $("action-preset").addEventListener("change", e => {
-      const preset = readPresets()[e.target.value]; if (!preset) return;
-      for (const [key, value] of Object.entries(preset)) draft[key] = clone(value);
-      addHistory(); applyDraft(); notice("已应用动作预设：" + e.target.value);
+    $("action-preset-cancel").addEventListener("click", () => {
+      setPresetFormOpen(false);
+      presetNotice("");
+      presetButton.focus();
+    });
+    presetForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (readOnly || !dialog.open || presetForm.hidden) return;
+      const name = presetName.value.trim();
+      if (!name || name.length > presetName.maxLength) {
+        presetNotice("预设名称不能为空且不能超过 " + presetName.maxLength + " 个字符。");
+        presetName.focus();
+        return;
+      }
+      const presets = readPresets();
+      if (!presets) return;
+      if (Object.hasOwn(presets, name)) {
+        presetNotice("已有同名预设，请换个名称。");
+        presetName.focus();
+        presetName.select();
+        return;
+      }
+      const snapshot = clone(Object.fromEntries(presetFields.map(key => [key, draft[key]])));
+      const next = { ...presets, [name]: snapshot };
+      if (!writePresets(next)) return;
+      refreshPresets(next);
+      setPresetFormOpen(false);
+      presetNotice("已保存预设「" + name + "」。");
+      presetButton.focus();
+    });
+    presetSelect.addEventListener("change", () => {
+      if (readOnly || !dialog.open) return;
+      const name = presetSelect.value;
+      $("action-preset-delete").disabled = !name;
+      if (!name) return;
+      const presets = readPresets();
+      if (!presets) return;
+      const preset = Object.hasOwn(presets, name) ? presets[name] : null;
+      if (!preset || !Object.hasOwn(poseAngles, preset.pose)) {
+        presetNotice("此动作预设不可用。");
+        return;
+      }
+      for (const key of presetFields) {
+        if (Object.hasOwn(preset, key)) draft[key] = clone(preset[key]);
+      }
+      addHistory(); applyDraft();
+      presetNotice("正在预览预设「" + name + "」，应用后才会写入关键帧。");
     });
     $("action-preset-delete").addEventListener("click", () => {
-      const name = $("action-preset").value; if (!name) return;
-      const presets = readPresets(); delete presets[name]; writePresets(presets); refreshPresets(); notice("已删除动作预设：" + name);
+      if (readOnly || !dialog.open || !presetSelect.value) return;
+      const name = presetSelect.value, presets = readPresets();
+      if (!presets) return;
+      if (!Object.hasOwn(presets, name)) {
+        refreshPresets(presets);
+        presetNotice("此动作预设已不存在。");
+        return;
+      }
+      delete presets[name];
+      if (!writePresets(presets)) return;
+      refreshPresets(presets);
+      presetNotice("已删除预设「" + name + "」。");
     });
-    refreshPresets();
     $("action-reset-part").addEventListener("click", () => {
       draft[selectedPart] = clone((selectedPart.endsWith("Hand") ? handDefaults : { ...fanDefaults, open: 180, rotation: 0 }));
       addHistory(); applyDraft();
