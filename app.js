@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  const features = {
+    pagesExport: true
+  };
+
   function sampleProject() {
     const performers = [
       { id: "01", role: "领舞 · Lead", start: "D3", end: "C3", movement: "向前一步" },
@@ -26,18 +30,17 @@
       [67, "Flower Opening", "用两拍缓慢展开", "扇尖朝舞台中心", "raised"]
     ];
     return {
-      version: 1, title: "繁花初开", performers,
+      version: 1, title: "繁花初开", stage: { width: 10, depth: 8 }, performers,
       keyframes: descriptions.map((d, frame) => ({
         time: d[0], title: d[1], action: d[2], direction: d[3],
         actors: performers.map((p, i) => ({
           id: p.id, x: positions[frame][i][0], z: positions[frame][i][1], rotation: frame === 1 ? (i % 2 ? -25 : 25) : 0, turn: "auto",
-          pose: d[4], leftFan: { open: frame === 2 ? 55 : 120, rotation: -20 },
-          rightFan: { open: frame === 2 ? 55 : 120, rotation: 20 }
+          pose: d[4], leftFan: { open: 180, rotation: -20 },
+          rightFan: { open: 180, rotation: 20 }
         }))
       }))
     };
   }
-
   if (typeof document === "undefined") {
     if (typeof module !== "undefined") module.exports = sampleProject();
     return;
@@ -136,6 +139,10 @@
       if (!f || typeof f !== "object") throw Error("缺少扇子数据");
       return { open: number(f.open, 0, 180), rotation: number(f.rotation, -180, 180), ...offsets(f, fanDefaults, [...legacyPositionFields, ...fanFields]) };
     };
+    const stage = raw.stage || { width: 10, depth: 8 };
+    if (!stage || typeof stage !== "object") throw Error("舞台尺寸无效");
+    const stageSize = { width: number(stage.width, 4, 30), depth: number(stage.depth, 4, 24) };
+    const xLimit = stageSize.width / 2 - .2, zLimit = stageSize.depth / 2 - .2;
     const keyframes = raw.keyframes.map(f => {
       if (!f || typeof f !== "object" || !Array.isArray(f.actors) || ![6, 9].includes(f.actors.length)) throw Error("每个关键帧必须有六或九名成员");
       return {
@@ -147,12 +154,12 @@
           if (!Object.hasOwn(poseAngles, a.pose)) throw Error("姿势无效");
           const turn = a.turn === undefined ? "auto" : a.turn;
           if (!["auto", "left", "right"].includes(turn)) throw Error("转向方向无效");
-          return { id, x: number(a.x, -4.8, 4.8), z: number(a.z, -3.8, 3.8), rotation: number(a.rotation, -360, 360), turn, pose: a.pose, leftHand: offsets(a.leftHand, handDefaults, [...legacyPositionFields, ...partFields]), rightHand: offsets(a.rightHand, handDefaults, [...legacyPositionFields, ...partFields]), leftFan: fan(a.leftFan), rightFan: fan(a.rightFan) };
+          return { id, x: number(a.x, -xLimit, xLimit), z: number(a.z, -zLimit, zLimit), rotation: number(a.rotation, -360, 360), turn, pose: a.pose, leftHand: offsets(a.leftHand, handDefaults, [...legacyPositionFields, ...partFields]), rightHand: offsets(a.rightHand, handDefaults, [...legacyPositionFields, ...partFields]), leftFan: fan(a.leftFan), rightFan: fan(a.rightFan) };
         })
       };
     }).sort ( (a, b) => a.time - b.time);
     if (keyframes.some((f, i) => i && f.time - keyframes[i - 1].time < 0.01)) throw Error("关键帧时间不能重复");
-    return { version: 1, title: string(raw.title, 100, true), performers, keyframes, music };
+    return { version: 1, title: string(raw.title, 100, true), stage: stageSize, performers, keyframes, music };
   }
 
   let project;
@@ -180,6 +187,8 @@
   let stageTool = "move", selectionLocked = false;
   let loopStart = null, loopEnd = null;
   let transferUndo = null;
+  const globalHistory = [];
+  let globalHistoryIndex = -1, mutationDepth = 0;
   const presetKey = "fan-dance-action-presets-v1";
   const audio = new Audio();
   audio.preload = "metadata";
@@ -188,6 +197,49 @@
     if (readOnly) return;
     try { localStorage.setItem(storageKey, JSON.stringify(project)); localStorage.setItem(sessionKey, JSON.stringify({ selected, mode, time })); }
     catch (_) { notice("浏览器无法保存本地状态，请使用「保存 JSON」备份。"); }
+  }
+  function historySnapshot(label = "编辑") {
+    return { label, project: clone(project), selected, mode, time };
+  }
+  function updateHistoryButtons() {
+    if (readOnly) return;
+    $("global-undo").disabled = globalHistoryIndex <= 0;
+    $("global-redo").disabled = globalHistoryIndex >= globalHistory.length - 1;
+    $("global-undo").title = globalHistoryIndex > 0 ? "撤销：" + globalHistory[globalHistoryIndex].label : "无可撤销操作";
+    $("global-redo").title = globalHistoryIndex < globalHistory.length - 1 ? "重做：" + globalHistory[globalHistoryIndex + 1].label : "无可重做操作";
+  }
+  function pushHistory(label) {
+    if (readOnly || mutationDepth) return;
+    const snapshot = historySnapshot(label);
+    const previous = globalHistory[globalHistoryIndex];
+    if (previous && JSON.stringify(previous.project) === JSON.stringify(snapshot.project)) return;
+    globalHistory.splice(globalHistoryIndex + 1);
+    globalHistory.push(snapshot);
+    if (globalHistory.length > 100) globalHistory.shift();
+    globalHistoryIndex = globalHistory.length - 1;
+    updateHistoryButtons();
+  }
+  function restoreHistory(index) {
+    if (readOnly || index < 0 || index >= globalHistory.length) return;
+    mutationDepth++;
+    const snapshot = globalHistory[index];
+    project = validate(snapshot.project); selected = snapshot.selected; mode = snapshot.mode; time = snapshot.time;
+    globalHistoryIndex = index; playing = false; audio.pause();
+    persist(); render(); pushHistory("键盘移动演员");
+    mutationDepth--;
+    updateHistoryButtons();
+    notice(globalHistoryIndex === 0 ? "已回到本次打开时的状态。" :
+      globalHistory[index].label ? "已" + (index < globalHistory.length - 1 ? "撤销" : "重做") + "操作：" + globalHistory[index].label : "已恢复状态");
+  }
+  const mutate = (label, operation) => {
+    if (readOnly) return;
+    const result = operation();
+    pushHistory(label);
+    return result;
+  };
+  if (!readOnly) {
+    globalHistory.push(historySnapshot("初始状态"));
+    globalHistoryIndex = 0;
   }
   function viewPersist() {
     if (readOnly) return;
@@ -265,53 +317,13 @@
     $("frame-time").value = frame.time; $("frame-title").value = frame.title; $("frame-action").value = frame.action; $("frame-direction").value = frame.direction;
     $("editor-actor").textContent = actor.id;
     $("performer-name").value = project.performers[selected].name;
+    $("actor-x").min = -project.stage.width / 2 + .2; $("actor-x").max = project.stage.width / 2 - .2;
+    $("actor-z").min = -project.stage.depth / 2 + .2; $("actor-z").max = project.stage.depth / 2 - .2;
     $("actor-x").value = actor.x; $("actor-z").value = actor.z; $("actor-rotation").value = actor.rotation; $("actor-turn").value = actor.turn; $("actor-pose").value = actor.pose;
-    $("left-open").value = actor.leftFan.open; $("left-rotation").value = actor.leftFan.rotation; $("right-open").value = actor.rightFan.open; $("right-rotation").value = actor.rightFan.rotation;
-    $("part-editor-actor").textContent = actor.id;
-    document.querySelectorAll(".part-slider").forEach(input => {
-      const value = actor[input.dataset.part][input.dataset.field];
-      if (document.activeElement !== input) input.value = value;
-      input.nextElementSibling.textContent = value + input.dataset.unit;
-    });
     $("delete-frame").disabled = project.keyframes.length <= 1;
   }
-  function setupPartEditor() {
-    const tabs = $("part-tabs"), panels = $("part-panels");
-    Object.entries(partNames).forEach(([part, label], index) => {
-      const button = element("button", "part-tab" + (index === 0 ? " active" : ""), label);
-      button.type = "button";
-      button.setAttribute("aria-pressed", String(index === 0));
-      const panel = element("div", "part-panel");
-      panel.hidden = index !== 0;
-      button.addEventListener("click", () => {
-        tabs.querySelectorAll("button").forEach(tab => { tab.classList.toggle("active", tab === button); tab.setAttribute("aria-pressed", String(tab === button)); });
-        panels.querySelectorAll(".part-panel").forEach(item => { item.hidden = item !== panel; });
-      });
-      tabs.append(button);
-      (part.endsWith("Hand") ? partFields : fanFields).forEach(field => {
-        const row = element("label", "part-control");
-        const text = element("span", "", field.label);
-        const slider = element("input", "part-slider");
-        slider.type = "range"; slider.min = field.min; slider.max = field.max; slider.step = field.step;
-        slider.dataset.part = part; slider.dataset.field = field.key; slider.dataset.unit = field.unit;
-        slider.setAttribute("aria-label", label + field.label);
-        const output = element("output");
-        slider.addEventListener("input", () => {
-          if (readOnly) return;
-          const value = Number(slider.value);
-          if (!Number.isFinite(value) || value < field.min || value > field.max) { notice("数值超出允许范围。"); render(); return; }
-          playing = false;
-          const frame = project.keyframes[frameIndex()]; time = frame.time;
-          frame.actors[selected][part][field.key] = value;
-          notice(""); persist(); render();
-        });
-        row.append(text, slider, output); panel.append(row);
-      });
-      panels.append(panel);
-    });
-  }
-  setupPartEditor();
   function render(updateForm = true) {
+    $("export-project").hidden = readOnly || !features.pagesExport;
     const frame = project.keyframes[frameIndex()];
     $("current-title").textContent = frame.title;
     $("current-notes").textContent = frame.action + " · " + frame.direction;
@@ -328,7 +340,8 @@
     $("view-overview").setAttribute("aria-pressed", String(mode === "overview")); $("view-first-person").setAttribute("aria-pressed", String(mode === "first"));
     const state = interpolated()[selected], next = project.keyframes[Math.min(frameIndex() + 1, project.keyframes.length - 1)];
     const destination = next.actors[selected];
-    $("canvas-hint").textContent = mode === "first" ? project.performers[selected].name + " · 成员 " + project.performers[selected].id + " · 拖动环视，1–4 切换方位 · (" + state.x.toFixed(1) + ", " + state.z.toFixed(1) + ") → (" + destination.x.toFixed(1) + ", " + destination.z.toFixed(1) + ")" : readOnly ? "拖空白旋转视角，滚轮缩放" : "拖演员移动，拖扇子编辑";
+    $("canvas-hint").textContent = stageDraft ? "调整舞台：抓住四个橙色角点拖动" :
+      mode === "first" ? project.performers[selected].name + " · 成员 " + project.performers[selected].id + " · 拖动环视，1–4 切换方位 · (" + state.x.toFixed(1) + ", " + state.z.toFixed(1) + ") → (" + destination.x.toFixed(1) + ", " + destination.z.toFixed(1) + ")" : readOnly ? "拖空白旋转视角，滚轮缩放" : "拖演员移动，拖扇子编辑";
     $("camera-zoom").hidden = mode !== "overview";
     $("stage-canvas").setAttribute("aria-label", mode === "first" ? "第一人称舞台，拖动或按方向键环视，按 1 到 4 切换方位，Home 复位" : "三维舞台，拖空白旋转视角，滚轮缩放，按 1 到 4 切换方位；编辑模式下拖动演员或扇子，按方向键移动演员");
     $("music-name").textContent = project.music ? project.music.name : "未选择音乐";
@@ -357,6 +370,7 @@
     document.querySelectorAll(".site-nav a").forEach(link => { link.href = (link.textContent.includes("3D") ? "stage-3d.html" : "index.html") + "?" + params.toString(); });
     renderLists(); if (updateForm) renderForm(); if (sceneApi) sceneApi.update();
     drawWaveform();
+    updateHistoryButtons();
   }
   function seekTo(nextTime, pause = true) {
     const duration = Math.max(project.keyframes[project.keyframes.length - 1].time, project.music?.duration || 0);
@@ -376,34 +390,11 @@
     stageTool = button.dataset.tool; render();
   }));
   $("selection-lock").addEventListener("change", e => { selectionLocked = e.target.checked; render(); });
-  $("copy-previous-action").addEventListener("click", () => {
-    if (readOnly) return;
-    const index = frameIndex();
-    if (index === 0) { notice("当前已经是第一个关键帧。"); return; }
-    const source = project.keyframes[index - 1].actors[selected];
-    const target = project.keyframes[index].actors[selected];
-    for (const key of ["pose", "turn", "leftHand", "rightHand", "leftFan", "rightFan"]) target[key] = clone(source[key]);
-    playing = false; time = project.keyframes[index].time; persist(); render(); notice("已复制成员 " + target.id + " 的上一关键帧动作。");
-  });
-  $("mirror-action").addEventListener("click", () => {
-    if (readOnly) return;
-    const actor = project.keyframes[frameIndex()].actors[selected];
-    const mirror = value => ({
-      ...value,
-      rotationY: value.rotationY === undefined ? undefined : -value.rotationY,
-      rotationZ: value.rotationZ === undefined ? undefined : -value.rotationZ,
-      rotation: value.rotation === undefined ? undefined : -value.rotation
-    });
-    const leftHand = mirror(actor.leftHand), rightHand = mirror(actor.rightHand);
-    const leftFan = mirror(actor.leftFan), rightFan = mirror(actor.rightFan);
-    actor.leftHand = rightHand; actor.rightHand = leftHand; actor.leftFan = rightFan; actor.rightFan = leftFan;
-    playing = false; time = project.keyframes[frameIndex()].time; persist(); render(); notice("已镜像成员 " + actor.id + " 的左右动作。");
-  });
   $("mirror-performer").addEventListener("click", () => {
     if (readOnly) return;
     const index = frameIndex(), actorIndex = selected;
     const mirrored = mirrorActor(project.keyframes[index].actors[actorIndex]);
-    project.keyframes[index].actors[actorIndex] = mirrored;
+    mutate("镜像成员位置与动作", () => { project.keyframes[index].actors[actorIndex] = mirrored; });
     playing = false; time = project.keyframes[index].time; persist(); render();
     notice("已将成员 " + mirrored.id + " 的位置和动作整体镜像到舞台另一侧。");
   });
@@ -431,7 +422,7 @@
     const mirrored = $("transfer-mirror").checked;
     const base = mirrored ? mirrorActor(source) : clone(source);
     transferUndo = { frameIndex: index, actors: clone(targets.map(target => frame.actors[target])) };
-    targets.forEach(target => {
+    mutate("复制或镜像成员状态", () => targets.forEach(target => {
       const destination = frame.actors[target];
       if (mode === "all" || mode === "position") {
         destination.x = base.x; destination.z = base.z; destination.rotation = base.rotation;
@@ -441,7 +432,7 @@
         destination.leftHand = clone(base.leftHand); destination.rightHand = clone(base.rightHand);
         destination.leftFan = clone(base.leftFan); destination.rightFan = clone(base.rightFan);
       }
-    });
+    }));
     playing = false; time = frame.time; persist(); render(); $("transfer-dialog").close();
     $("transfer-undo").disabled = false;
     notice("已" + (mirrored ? "镜像" : "复制") + "到 " + targets.length + " 名成员。");
@@ -452,6 +443,7 @@
       project.keyframes[transferUndo.frameIndex].actors[Number(actor.id) - 1] = clone(actor);
     });
     time = project.keyframes[transferUndo.frameIndex].time; transferUndo = null; persist(); render();
+    pushHistory("撤销成员传递");
     $("transfer-undo").disabled = true; notice("已撤销上一次成员复制。");
   });
   function togglePlayback() {
@@ -489,6 +481,63 @@
   });
   $("view-overview").addEventListener("click", () => { mode = "overview"; render(); viewPersist(); });
   $("view-first-person").addEventListener("click", () => { mode = "first"; render(); viewPersist(); });
+  $("global-undo").addEventListener("click", () => restoreHistory(globalHistoryIndex - 1));
+  $("global-redo").addEventListener("click", () => restoreHistory(globalHistoryIndex + 1));
+  let stageDraft = null, stageOriginal = null;
+  function updateStageDraft(width, depth, scope) {
+    const base = clone(stageOriginal || project);
+    const scaleX = width / base.stage.width, scaleZ = depth / base.stage.depth;
+    const draft = clone(base);
+    draft.stage = { width, depth };
+    const frames = scope === "all" ? draft.keyframes : [draft.keyframes[frameIndex()]];
+    frames.forEach(frame => frame.actors.forEach(actor => {
+      actor.x = Math.round(Math.max(-width / 2 + .2, Math.min(width / 2 - .2, actor.x * scaleX)) * 100) / 100;
+      actor.z = Math.round(Math.max(-depth / 2 + .2, Math.min(depth / 2 - .2, actor.z * scaleZ)) * 100) / 100;
+    }));
+    stageDraft = draft;
+    project = draft;
+    sceneApi?.refreshStage?.();
+    render(false);
+  }
+  $("open-stage-size").addEventListener("click", () => {
+    stageOriginal = clone(project); stageDraft = clone(project);
+    $("stage-width").value = project.stage.width; $("stage-depth").value = project.stage.depth;
+    $("stage-size-dialog").hidden = false;
+    document.body.classList.add("resizing-stage");
+    $("stage-canvas").focus({ preventScroll: true });
+    $("stage-canvas").scrollIntoView({ behavior: "smooth", block: "center" });
+    sceneApi?.refreshStage?.();
+    $("canvas-hint").textContent = "调整舞台：抓住四个橙色角点拖动";
+    notice("已进入舞台大小模式：拖动四个橙色角点改变舞台，边框已高亮。");
+  });
+  ["stage-width", "stage-depth"].forEach(id => $(id).addEventListener("input", () => {
+    const width = Number($("stage-width").value), depth = Number($("stage-depth").value);
+    if (width >= 4 && width <= 30 && depth >= 4 && depth <= 24) updateStageDraft(width, depth, $("stage-size-scope").value);
+  }));
+  $("stage-size-scope").addEventListener("change", () => {
+    project = clone(stageOriginal || project);
+    updateStageDraft(Number($("stage-width").value), Number($("stage-depth").value), $("stage-size-scope").value);
+  });
+  $("stage-size-apply").addEventListener("click", () => {
+    const before = globalHistory[globalHistoryIndex].project;
+    stageDraft = null; stageOriginal = null; document.body.classList.remove("resizing-stage"); $("stage-size-dialog").hidden = true; sceneApi?.refreshStage?.(); persist(); render();
+    pushHistory($("stage-size-scope").value === "all" ? "调整舞台大小并适配全部关键帧" : "调整舞台大小并适配当前关键帧");
+    notice("舞台大小已应用，成员位置已按比例更新。");
+  });
+  $("stage-size-cancel").addEventListener("click", () => {
+    if (stageOriginal) project = clone(stageOriginal);
+    stageDraft = null; stageOriginal = null; document.body.classList.remove("resizing-stage"); sceneApi?.refreshStage?.(); render(); $("stage-size-dialog").hidden = true;
+  });
+  document.addEventListener("keydown", event => {
+    if (readOnly || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === "z") {
+      event.preventDefault();
+      restoreHistory(globalHistoryIndex + (event.shiftKey ? 1 : -1));
+    } else if (key === "y") {
+      event.preventDefault(); restoreHistory(globalHistoryIndex + 1);
+    }
+  });
 
   function editFrame(field, value) {
     if (readOnly) return;
@@ -500,42 +549,41 @@
       if (field === "title" && !value.trim()) { notice("段落名称不能为空。"); render(); return; }
       f[field] = value;
     }
-    notice(""); persist(); render(false);
+    notice(""); persist(); render(false); pushHistory("修改关键帧");
   }
   ["time", "title", "action", "direction"].forEach(field => $("frame-" + field).addEventListener("change", e => editFrame(field, field === "time" ? (e.target.value === "" ? NaN : Number(e.target.value)) : e.target.value)));
   const actorFields = [
-    ["actor-x", "x", -4.8, 4.8], ["actor-z", "z", -3.8, 3.8], ["actor-rotation", "rotation", -360, 360],
-    ["left-open", "leftFan.open", 0, 180], ["left-rotation", "leftFan.rotation", -180, 180],
-    ["right-open", "rightFan.open", 0, 180], ["right-rotation", "rightFan.rotation", -180, 180]
+    ["actor-x", "x", "width"], ["actor-z", "z", "depth"], ["actor-rotation", "rotation", null]
   ];
-  actorFields.forEach(([id, path, min, max]) => $(id).addEventListener("change", e => {
+  actorFields.forEach(([id, path, stageField]) => $(id).addEventListener("change", e => {
     if (readOnly) return;
     const n = e.target.value === "" ? NaN : Number(e.target.value);
-    if (!Number.isFinite(n) || n < min || n > max) { notice("数值超出允许范围。"); render(); return; }
+    const limit = stageField ? project.stage[stageField] / 2 - .2 : 360;
+    if (!Number.isFinite(n) || n < -limit || n > limit) { notice("数值超出允许范围。"); render(); return; }
     playing = false; const f = project.keyframes[frameIndex()]; time = f.time; const a = f.actors[selected];
     const parts = path.split("."); if (parts.length === 2) a[parts[0]][parts[1]] = n; else a[path] = n;
-    notice(""); persist(); render();
+    notice(""); persist(); render(); pushHistory("修改演员位置");
   }));
   $("performer-name").addEventListener("change", e => {
     if (readOnly) return;
     const name = e.target.value.trim();
     if (!name || name.length > 30) { notice("成员姓名不能为空且不能超过 30 个字符。"); render(); return; }
-    project.performers[selected].name = name; notice(""); persist(); render();
+    project.performers[selected].name = name; notice(""); persist(); render(); pushHistory("修改成员姓名");
   });
-  $("actor-pose").addEventListener("change", e => { if (readOnly) return; playing = false; const f = project.keyframes[frameIndex()]; time = f.time; f.actors[selected].pose = e.target.value; persist(); render(); });
+  $("actor-pose").addEventListener("change", e => { if (readOnly) return; playing = false; const f = project.keyframes[frameIndex()]; time = f.time; f.actors[selected].pose = e.target.value; persist(); render(); pushHistory("修改成员姿势"); });
   $("actor-turn").addEventListener("change", e => {
     if (readOnly) return;
     playing = false;
     const f = project.keyframes[frameIndex()]; time = f.time;
     f.actors[selected].turn = e.target.value;
-    persist(); render();
+    persist(); render(); pushHistory("修改转向方向");
   });
   function addFrameAt(newTime) {
     if (readOnly || project.keyframes.length >= 200) { notice("最多支持 200 个关键帧。"); return; }
     const f = clone(project.keyframes[frameIndex()]);
     newTime = Math.max(0, Math.min(3600, newTime));
     if (project.keyframes.some(x => Math.abs(x.time - newTime) < 0.01)) { notice("当前音乐位置已经有关键帧，请移动一点后再添加。"); return; }
-    f.time = newTime; f.title = "新动作"; project.keyframes.push(f); project.keyframes.sort((a, b) => a.time - b.time); seekTo(newTime); persist(); notice("已在 " + newTime.toFixed(2) + " 秒添加关键帧。");
+    f.time = newTime; f.title = "新动作"; project.keyframes.push(f); project.keyframes.sort((a, b) => a.time - b.time); seekTo(newTime); persist(); pushHistory("添加关键帧"); notice("已在 " + newTime.toFixed(2) + " 秒添加关键帧。");
   }
   $("add-frame").addEventListener("click", () => {
     const f = project.keyframes[frameIndex()];
@@ -558,7 +606,7 @@
   });
   $("delete-frame").addEventListener("click", () => {
     if (readOnly || project.keyframes.length <= 1 || !confirm("删除当前关键帧？此操作无法撤销。")) return;
-    const i = frameIndex(); project.keyframes.splice(i, 1); time = project.keyframes[Math.max(0, i - 1)].time; playing = false; persist(); render();
+    const i = frameIndex(); project.keyframes.splice(i, 1); time = project.keyframes[Math.max(0, i - 1)].time; playing = false; persist(); render(); pushHistory("删除关键帧");
   });
   function download(name, data, type) {
     const url = URL.createObjectURL(new Blob([data], { type })); const a = element("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -662,6 +710,7 @@
       musicFile = file; setAudioSource(url);
       project.music = { name: file.name, type: file.type, duration };
       time = Math.min(time, duration); persist();
+      pushHistory("添加音乐");
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) {
@@ -714,11 +763,11 @@
       project = candidate; selected = 0; time = project.keyframes[0].time; playing = false;
       candidateTime = null;
       if (!sameMusic) { musicFile = null; setAudioSource(""); }
-      persist(); render(); notice("已打开排练资料。" + (project.music && !sameMusic ? " 请重新选择对应音乐文件。" : ""));
+      persist(); render(); globalHistory.length = 0; globalHistory.push(historySnapshot("初始状态")); globalHistoryIndex = 0; updateHistoryButtons(); notice("已打开排练资料。" + (project.music && !sameMusic ? " 请重新选择对应音乐文件。" : ""));
     } catch (err) { notice("无法打开 JSON：" + (err instanceof Error ? err.message : "文件无效")); }
   });
   $("export-project").addEventListener("click", async () => {
-    if (readOnly) return;
+    if (readOnly || !features.pagesExport) return;
     if (!window.fflate) { notice("缺少本地压缩库 vendor/fflate.min.js，无法导出。"); return; }
     if (!window.EXPORT_ASSETS) { notice("缺少导出模板 export-assets.js，无法生成演示包。"); return; }
     try {
@@ -770,11 +819,43 @@
     const fanLine = new THREE.LineBasicMaterial({ color: 0xa44242 });
     const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const actorMeshes = [], paths = [];
+    const stageHandles = [];
+    const stageOutline = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xd97706, depthTest: false }));
+    stageOutline.renderOrder = 26;
+    scene.add(stageOutline);
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+      const handle = new THREE.Mesh(new THREE.SphereGeometry(.23, 18, 12), new THREE.MeshBasicMaterial({ color: 0xd97706, depthTest: false, transparent: true, opacity: .95 }));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(.36, 18, 12), new THREE.MeshBasicMaterial({ color: 0xf3c267, depthTest: false, transparent: true, opacity: .24, side: THREE.DoubleSide }));
+      handle.userData.stageCorner = { sx, sz }; halo.userData.stageCorner = { sx, sz };
+      handle.visible = false; halo.visible = false; handle.renderOrder = 31; halo.renderOrder = 30;
+      scene.add(handle, halo); stageHandles.push(handle, halo);
+    });
     let lookYaw = 0, lookPitch = -Math.atan2(.13, 5), lastLookActor = selected, lastLookMode = mode;
     const defaultPitch = -Math.atan2(.13, 5);
     const overviewTarget = new THREE.Vector3(0, .3, 0);
     const overviewOrbit = new THREE.Spherical().setFromVector3(new THREE.Vector3(0, 8.3, 11.5));
     const defaultOrbit = overviewOrbit.clone();
+    function refreshStage() {
+      const width = project.stage.width, depth = project.stage.depth;
+      floor.geometry.dispose(); floor.geometry = new THREE.PlaneGeometry(width, depth);
+      grid.geometry.dispose();
+      const newGrid = new THREE.GridHelper(width, Math.max(2, Math.round(width)), 0xd4c0b1, 0xe7d9ce);
+      grid.geometry = newGrid.geometry; grid.material = newGrid.material; grid.scale.set(1, 1, depth / width);
+      back.geometry.dispose(); back.geometry = new THREE.BoxGeometry(width, .12, .12); back.position.z = -depth / 2;
+      stageOutline.geometry.setFromPoints([
+        new THREE.Vector3(-width / 2, .035, -depth / 2), new THREE.Vector3(width / 2, .035, -depth / 2),
+        new THREE.Vector3(width / 2, .035, depth / 2), new THREE.Vector3(-width / 2, .035, depth / 2)
+      ]);
+      stageHandles.forEach(handle => {
+        const { sx, sz } = handle.userData.stageCorner;
+        handle.position.set(sx * width / 2, .08, sz * depth / 2);
+        handle.visible = Boolean(stageDraft);
+      });
+      stageOutline.visible = Boolean(stageDraft);
+      stageOutline.material.color.set(stageDraft ? 0xf59e0b : 0xd97706);
+      const fitRadius = Math.hypot(width, depth) * .95;
+      overviewOrbit.radius = Math.max(overviewOrbit.radius, fitRadius);
+    }
     function mesh(geometry, material, parent, x, y, z) {
       const m = new THREE.Mesh(geometry, material); m.position.set(x, y, z); parent.add(m); return m;
     }
@@ -939,6 +1020,15 @@
         return;
       }
       point(event);
+      if (stageDraft) {
+        const cornerHit = raycaster.intersectObjects(stageHandles, false)[0];
+        if (cornerHit) {
+          gesture = { type: "stage-size", pointerId: event.pointerId, corner: cornerHit.object.userData.stageCorner };
+          stageHandles.forEach(handle => handle.material.color.set(0xef4444));
+          canvas.style.cursor = "nwse-resize";
+          canvas.setPointerCapture(event.pointerId); return;
+        }
+      }
       const hits = raycaster.intersectObjects(actorMeshes.map(a => a.root), true);
       if (!hits.length) {
         gesture = { type: "orbit", pointerId: event.pointerId, x: event.clientX, y: event.clientY };
@@ -954,15 +1044,20 @@
         if (!readOnly) {
           playing = false; time = project.keyframes[frameIndex()].time;
           const fan = project.keyframes[frameIndex()].actors[selected][fanSide];
-          const canDragFan = stageTool === "fan" && fanSide;
           const canDragActor = stageTool === "move" && !fanSide;
-          gesture = { type: canDragFan ? "fan" : canDragActor ? "actor" : null, pointerId: event.pointerId, x: event.clientX, y: event.clientY, fanSide, initialFan: canDragFan ? { ...fan } : null, changed: false };
+          gesture = { type: canDragActor ? "actor" : null, pointerId: event.pointerId, x: event.clientX, y: event.clientY, fanSide, initialFan: null, changed: false };
         }
         render(); viewPersist();
       }
       if (gesture) canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener("pointermove", event => {
+      if (!gesture && stageDraft) {
+        point(event);
+        const hover = raycaster.intersectObjects(stageHandles, false)[0];
+        stageHandles.forEach(handle => handle.scale.setScalar(handle === hover?.object ? 1.3 : 1));
+        canvas.style.cursor = hover ? "nwse-resize" : "default";
+      }
       if (!gesture || gesture.pointerId !== event.pointerId) return;
       if (gesture.type === "look") {
         const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
@@ -985,16 +1080,21 @@
         update();
         return;
       }
-      if (gesture.type === "fan") {
-        const fan = project.keyframes[frameIndex()].actors[selected][gesture.fanSide];
-        fan.rotation = Math.round(Math.max(-180, Math.min(180, gesture.initialFan.rotation + (event.clientX - gesture.x))));
-        fan.open = Math.round(Math.max(0, Math.min(180, gesture.initialFan.open - (event.clientY - gesture.y))));
-        gesture.changed = true;
-        render();
-      } else if (gesture.type === "actor") {
+      if (gesture.type === "stage-size") {
         point(event); const hit = new THREE.Vector3();
         if (!raycaster.ray.intersectPlane(ground, hit)) return;
-        const a = project.keyframes[frameIndex()].actors[selected]; a.x = Math.round(Math.max(-4.8, Math.min(4.8, hit.x)) * 10) / 10; a.z = Math.round(Math.max(-3.8, Math.min(3.8, hit.z)) * 10) / 10; render();
+        const width = Math.round(Math.max(4, Math.min(30, Math.abs(hit.x) * 2)) * 10) / 10;
+        const depth = Math.round(Math.max(4, Math.min(24, Math.abs(hit.z) * 2)) * 10) / 10;
+        $("stage-width").value = width; $("stage-depth").value = depth;
+        updateStageDraft(width, depth, $("stage-size-scope").value);
+        return;
+      }
+      if (gesture.type === "actor") {
+        point(event); const hit = new THREE.Vector3();
+        if (!raycaster.ray.intersectPlane(ground, hit)) return;
+        const a = project.keyframes[frameIndex()].actors[selected];
+        a.x = Math.round(Math.max(-project.stage.width / 2 + .2, Math.min(project.stage.width / 2 - .2, hit.x)) * 10) / 10;
+        a.z = Math.round(Math.max(-project.stage.depth / 2 + .2, Math.min(project.stage.depth / 2 - .2, hit.z)) * 10) / 10; render();
         gesture.changed = true;
       }
     });
@@ -1023,21 +1123,27 @@
       if (readOnly) return;
       playing = false; time = project.keyframes[frameIndex()].time;
       const actor = project.keyframes[frameIndex()].actors[selected];
-      actor.x = Math.round(Math.max(-4.8, Math.min(4.8, actor.x + x * .1)) * 10) / 10;
-      actor.z = Math.round(Math.max(-3.8, Math.min(3.8, actor.z + z * .1)) * 10) / 10;
+      actor.x = Math.round(Math.max(-project.stage.width / 2 + .2, Math.min(project.stage.width / 2 - .2, actor.x + x * .1)) * 10) / 10;
+      actor.z = Math.round(Math.max(-project.stage.depth / 2 + .2, Math.min(project.stage.depth / 2 - .2, actor.z + z * .1)) * 10) / 10;
       persist(); render();
     });
     const finishDrag = event => {
       if (!gesture || gesture.pointerId !== event.pointerId) return;
-      if (gesture.changed) persist();
+      if (gesture.changed) { persist(); pushHistory("拖动演员位置"); }
+      if (gesture.type === "stage-size") {
+        stageHandles.forEach(handle => handle.material.color.set(handle.geometry.parameters.radius > .3 ? 0xf3c267 : 0xd97706));
+        canvas.style.cursor = "default";
+      }
       gesture = null;
     };
     canvas.addEventListener("pointerup", finishDrag); canvas.addEventListener("pointercancel", finishDrag); canvas.addEventListener("lostpointercapture", finishDrag);
+    refreshStage();
     update();
     return {
       update,
       draw: () => { size(); renderer.render(scene, camera); },
-      cloneActor: index => actorMeshes[index].root.clone(true)
+      cloneActor: index => actorMeshes[index].root.clone(true),
+      refreshStage
     };
   }
   try { sceneApi = createStage(); } catch (_) { $("stage-error").hidden = false; }
@@ -1077,24 +1183,43 @@
     ikGuide.renderOrder = 28; scene.add(ikGuide); ikGuide.visible = false;
     let ikPlaneDepth = 0;
     scene.add(ikTarget); ikTarget.visible = false;
+    const fanHandles = [
+      ["direction", 0x3f72e4],
+      ["roll", 0xe88825],
+      ["open", 0xe2c229]
+    ].map(([control, color]) => {
+      const handle = new THREE.Mesh(
+        new THREE.SphereGeometry(.11, 18, 12),
+        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: .95 })
+      );
+      handle.userData.fanControl = control; handle.renderOrder = 31; scene.add(handle); handle.visible = false;
+      return handle;
+    });
+    const fanArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), .8, 0x3f72e4, .16, .08);
+    fanArrow.line.material.depthTest = false; fanArrow.cone.material.depthTest = false;
+    fanArrow.visible = false; scene.add(fanArrow);
+    fanArrow.userData.fanDirectionArrow = true;
     const fieldsFor = part => part.endsWith("Hand") ? ["rotationX", "rotationY", "rotationZ"] : ["rotationX", "rotation", "rotationZ"];
     const fieldLabel = { rotationX: "X 轴前后转动", rotationY: "Y 轴左右转动", rotation: "Y 轴左右转动", rotationZ: "Z 轴侧向转动" };
+    const fanFieldLabel = { rotationX: "蓝色指向 · 前后", rotation: "蓝色指向 · 左右", rotationZ: "橙色翻面" };
     function addHistory() {
       const snapshot = clone(draft);
       if (historyIndex >= 0 && JSON.stringify(history[historyIndex]) === JSON.stringify(snapshot)) {
         $("action-undo").disabled = historyIndex === 0; $("action-redo").disabled = historyIndex === history.length - 1;
+        $("action-undo-global").disabled = historyIndex === 0; $("action-redo-global").disabled = historyIndex === history.length - 1;
         return;
       }
       history = history.slice(0, historyIndex + 1);
       history.push(snapshot); historyIndex = history.length - 1;
       $("action-undo").disabled = historyIndex === 0; $("action-redo").disabled = true;
+      $("action-undo-global").disabled = historyIndex === 0; $("action-redo-global").disabled = true;
     }
     function targetNode(part = selectedPart) {
       const body = model.children[0], arms = body.children.slice(1);
       const side = part === "leftHand" || part === "leftFan" ? 0 : 1;
       return part.endsWith("Fan") ? arms[side].children.find(child => child.userData.fanSide) : arms[side];
     }
-    function updateGizmos() {
+    function rebuildRings() {
       gizmos.forEach(gizmo => gizmo.removeFromParent());
       gizmos.length = 0;
       const target = targetNode();
@@ -1108,17 +1233,35 @@
         target.add(ring); gizmos.push(ring);
       });
       gizmos.forEach(gizmo => gizmo.visible = showRotationRings);
+    }
+    function updateGizmos() {
       model.updateMatrixWorld(true);
       const side = selectedPart === "leftHand" || selectedPart === "leftFan" ? 0 : 1;
       const arm = model.children[0].children[side + 1];
       if (selectedPart.endsWith("Fan")) {
         const fanNode = arm.children.find(child => child.userData.fanSide);
-        const localTip = new THREE.Vector3(0, .72, 0);
-        ikTarget.position.copy(fanNode.localToWorld(localTip));
+        const openHalf = draft[selectedPart].open * Math.PI / 360;
+        const positions = {
+          direction: new THREE.Vector3(0, .72, 0),
+          roll: new THREE.Vector3(-.38, .34, .03),
+          open: new THREE.Vector3(Math.sin(openHalf) * .66, Math.cos(openHalf) * .66, .01)
+        };
+        fanHandles.forEach(handle => {
+          handle.position.copy(fanNode.localToWorld(positions[handle.userData.fanControl].clone()));
+          handle.visible = true;
+        });
+        const direction = fanNode.localToWorld(new THREE.Vector3(0, 1, 0));
+        const origin = fanNode.getWorldPosition(new THREE.Vector3());
+        direction.sub(origin).normalize();
+        fanArrow.position.copy(origin); fanArrow.setDirection(direction); fanArrow.setLength(.95, .18, .1);
+        fanArrow.visible = true;
+        ikTarget.visible = false;
       } else {
         ikTarget.position.copy(arm.localToWorld(new THREE.Vector3(0, .62, 0)));
+        fanHandles.forEach(handle => handle.visible = false);
+        fanArrow.visible = false;
+        ikTarget.visible = true;
       }
-      ikTarget.visible = true;
     }
     function refreshFan(group, open) {
       const mesh = group.children.find(child => child.isMesh);
@@ -1161,31 +1304,46 @@
         refreshFan(fanNode, fan.open);
       });
       $("action-pose").value = draft.pose;
-      renderAngleValues();
       updateGizmos();
+      syncAngleValues();
+    }
+    function syncAngleValues() {
+      document.querySelectorAll("#action-angle-values input[data-action-field]").forEach(input => {
+        const value = draft[selectedPart][input.dataset.actionField];
+        if (input !== document.activeElement) input.value = value;
+      });
     }
     function renderAngleValues() {
       const values = $("action-angle-values"); values.replaceChildren();
       fieldsFor(selectedPart).forEach(field => {
-        const label = element("label", "", fieldLabel[field]);
-        const input = element("input"); input.type = "number"; input.min = field === "rotation" ? -180 : -180; input.max = 180; input.step = 1; input.value = draft[selectedPart][field];
-        input.dataset.actionField = field;
-        input.addEventListener("change", () => {
-          const value = Number(input.value);
+        const label = element("label", "angle-control", selectedPart.endsWith("Fan") ? fanFieldLabel[field] : fieldLabel[field]);
+        const slider = element("input"); slider.type = "range"; slider.min = -180; slider.max = 180; slider.step = 1; slider.value = draft[selectedPart][field];
+        const input = element("input"); input.type = "number"; input.min = -180; input.max = 180; input.step = 1; input.value = draft[selectedPart][field];
+        slider.dataset.actionField = field; input.dataset.actionField = field;
+        const set = raw => {
+          const value = Number(raw);
           if (!Number.isFinite(value) || value < -180 || value > 180) { applyDraft(); return; }
-          draft[selectedPart][field] = value; addHistory(); applyDraft();
-        });
-        label.append(input); values.append(label);
+          draft[selectedPart][field] = value; slider.value = value; input.value = value; applyDraft();
+        };
+        slider.addEventListener("input", () => set(slider.value));
+        slider.addEventListener("change", addHistory);
+        input.addEventListener("change", () => { set(input.value); addHistory(); });
+        label.append(slider, input); values.append(label);
       });
       if (selectedPart.endsWith("Fan")) {
-        const label = element("label", "", "扇面开合");
+        const label = element("label", "angle-control", "扇面开合");
+        const slider = element("input"); slider.type = "range"; slider.min = 0; slider.max = 180; slider.step = 1; slider.value = draft[selectedPart].open;
         const input = element("input"); input.type = "number"; input.min = 0; input.max = 180; input.step = 1; input.value = draft[selectedPart].open;
-        input.addEventListener("change", () => {
-          const value = Number(input.value);
+        slider.dataset.actionField = "open"; input.dataset.actionField = "open";
+        const set = raw => {
+          const value = Number(raw);
           if (!Number.isFinite(value) || value < 0 || value > 180) { applyDraft(); return; }
-          draft[selectedPart].open = value; addHistory(); applyDraft();
-        });
-        label.append(input); values.append(label);
+          draft[selectedPart].open = value; slider.value = value; input.value = value; applyDraft();
+        };
+        slider.addEventListener("input", () => set(slider.value));
+        slider.addEventListener("change", addHistory);
+        input.addEventListener("change", () => { set(input.value); addHistory(); });
+        label.append(slider, input); values.append(label);
       }
     }
     function setPart(part) {
@@ -1195,8 +1353,10 @@
         button.classList.toggle("active", active); button.setAttribute("aria-pressed", String(active));
       });
       $("action-part-help").textContent = "当前部位：" + partNames[part] +
-        (part.endsWith("Fan") ? "；拖绿色扇尖方向手柄，不改变手臂" : "；拖绿色手柄移动手臂，拖红/绿/蓝环精修");
+        (part.endsWith("Fan") ? "；蓝色指向、橙色翻面、黄色开合，均不改变手臂" : "；拖绿色手柄移动手臂，拖红/绿/蓝环精修");
       applyDraft();
+      rebuildRings();
+      renderAngleValues();
     }
     function open() {
       if (readOnly) return;
@@ -1213,6 +1373,7 @@
       scene.add(model);
       history = [clone(draft)]; historyIndex = 0;
       $("action-undo").disabled = true; $("action-redo").disabled = true;
+      $("action-undo-global").disabled = true; $("action-redo-global").disabled = true;
       $("action-editor-title").textContent = project.performers[selected].name + " · " + project.performers[selected].id;
       $("action-dialog").showModal();
       setPart(selectedPart);
@@ -1290,7 +1451,7 @@
     $("action-apply").addEventListener("click", () => {
       const actor = project.keyframes[frameIndex()].actors[selected];
       for (const key of ["x", "z", "rotation", "pose", "turn", "leftHand", "rightHand", "leftFan", "rightFan"]) actor[key] = clone(draft[key]);
-      persist(); render(); $("action-dialog").close(); notice("已应用成员 " + actor.id + " 的动作。");
+      persist(); render(); pushHistory("应用单人动作编辑"); $("action-dialog").close(); notice("已应用成员 " + actor.id + " 的动作。");
     });
     $("action-pose").addEventListener("change", e => { draft.pose = e.target.value; addHistory(); applyDraft(); });
     $("action-mirror").addEventListener("click", mirror);
@@ -1321,11 +1482,13 @@
     });
     refreshPresets();
     $("action-reset-part").addEventListener("click", () => {
-      draft[selectedPart] = clone((selectedPart.endsWith("Hand") ? handDefaults : { ...fanDefaults, open: 120, rotation: 0 }));
+      draft[selectedPart] = clone((selectedPart.endsWith("Hand") ? handDefaults : { ...fanDefaults, open: 180, rotation: 0 }));
       addHistory(); applyDraft();
     });
     $("action-undo").addEventListener("click", () => { if (historyIndex > 0) restore(historyIndex - 1); });
     $("action-redo").addEventListener("click", () => { if (historyIndex < history.length - 1) restore(historyIndex + 1); });
+    $("action-undo-global").addEventListener("click", () => { if (historyIndex > 0) restore(historyIndex - 1); });
+    $("action-redo-global").addEventListener("click", () => { if (historyIndex < history.length - 1) restore(historyIndex + 1); });
     document.querySelectorAll("[data-action-view]").forEach(button => button.addEventListener("click", () => setView(button.dataset.actionView)));
     $("action-show-rings").addEventListener("change", event => {
       showRotationRings = event.target.checked;
@@ -1335,6 +1498,25 @@
       const rect = canvas.getBoundingClientRect();
       pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
+      const fanHit = raycaster.intersectObjects(fanHandles, false)[0];
+      if (fanHit && selectedPart.endsWith("Fan")) {
+        const side = selectedPart === "leftFan" ? 0 : 1;
+        const arm = model.children[0].children[side + 1];
+        const fanNode = arm.children.find(child => child.userData.fanSide);
+        const plane = new THREE.Plane();
+        plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), fanHit.object.position);
+        gesture = {
+          type: "fan-handle", control: fanHit.object.userData.fanControl, side,
+          fanKey: side === 0 ? "leftFan" : "rightFan", plane,
+          shoulder: fanNode.getWorldPosition(new THREE.Vector3()),
+          initial: clone(draft[selectedPart]), x: event.clientX, y: event.clientY,
+          startAngle: Math.atan2(event.clientY - (canvas.getBoundingClientRect().top + canvas.clientHeight / 2),
+            event.clientX - (canvas.getBoundingClientRect().left + canvas.clientWidth / 2))
+        };
+        canvas.style.cursor = "grabbing"; ikGuide.visible = true;
+        canvas.setPointerCapture(event.pointerId);
+        return;
+      }
       const ikHit = raycaster.intersectObjects(ikTarget.children, false)[0];
       if (ikHit) {
         const plane = new THREE.Plane();
@@ -1377,6 +1559,44 @@
         gesture.x = event.clientX; gesture.y = event.clientY;
         camera.position.copy(orbitTarget).add(new THREE.Vector3().setFromSpherical(orbit));
         camera.lookAt(orbitTarget);
+        return;
+      }
+      if (gesture.type === "fan-handle") {
+        const fan = draft[gesture.fanKey];
+        if (gesture.control === "open") {
+          fan.open = Math.max(0, Math.min(180, gesture.initial.open - (event.clientY - gesture.y) * .65));
+        } else if (gesture.control === "roll") {
+          const rect = canvas.getBoundingClientRect();
+          const angle = Math.atan2(event.clientY - (rect.top + rect.height / 2),
+            event.clientX - (rect.left + rect.width / 2));
+          let delta = angle - gesture.startAngle;
+          delta = Math.atan2(Math.sin(delta), Math.cos(delta));
+          fan.rotationZ = Math.max(-180, Math.min(180, gesture.initial.rotationZ + delta * 180 / Math.PI));
+        } else {
+          const rect = canvas.getBoundingClientRect();
+          pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+          raycaster.setFromCamera(pointer, camera);
+          const end = new THREE.Vector3();
+          if (!raycaster.ray.intersectPlane(gesture.plane, end)) return;
+          const direction = end.sub(gesture.shoulder).normalize();
+          const arm = model.children[0].children[gesture.side + 1];
+          const localDirection = direction.clone().applyQuaternion(arm.getWorldQuaternion(new THREE.Quaternion()).invert());
+          const localRotation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), localDirection);
+          const angles = new THREE.Euler().setFromQuaternion(localRotation, "XYZ");
+          fan.rotationX = angles.x * 180 / Math.PI;
+          fan.rotation = angles.y * 180 / Math.PI;
+          fanArrow.position.copy(gesture.shoulder);
+          fanArrow.setDirection(direction); fanArrow.setLength(.95, .18, .1);
+        }
+        fan.rotationX = Math.max(-180, Math.min(180, fan.rotationX));
+        fan.rotation = Math.max(-180, Math.min(180, fan.rotation));
+        fan.rotationZ = Math.max(-180, Math.min(180, fan.rotationZ));
+        fan.open = Math.max(0, Math.min(180, fan.open));
+        applyDraft();
+        const fanNode = model.children[0].children[gesture.side + 1].children.find(child => child.userData.fanSide);
+        ikGuide.geometry.setFromPoints([gesture.shoulder, fanNode.getWorldPosition(new THREE.Vector3()).add(
+          new THREE.Vector3(0, .72, 0).applyQuaternion(fanNode.getWorldQuaternion(new THREE.Quaternion()))
+        )]);
         return;
       }
       if (gesture.type === "ik") {
@@ -1452,14 +1672,15 @@
       const rect = canvas.getBoundingClientRect();
       pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
-      canvas.style.cursor = raycaster.intersectObjects(ikTarget.children, false).length ? "grab" : "default";
+      canvas.style.cursor = raycaster.intersectObjects([...ikTarget.children, ...fanHandles], false).length ? "grab" : "default";
     });
     canvas.addEventListener("pointerup", () => {
       if (!gesture) return;
-      const wasEdit = gesture.type === "ik" || gesture.type === "ring";
+      const wasEdit = gesture.type === "ik" || gesture.type === "ring" || gesture.type === "fan-handle";
       gesture = null; ikGuide.visible = false; canvas.style.cursor = "default";
       gizmos.forEach(gizmo => gizmo.visible = true);
       if (wasEdit) addHistory();
+      render();
     });
     const draw = () => {
       if (!$("action-dialog").open || !model) return;
